@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 풀스택 과정 웹교안</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-side: #f7f7f8;
+    --border: #e2e2e5;
+    --text: #1f2328;
+    --text-muted: #6b7280;
+    --accent: #2563eb;
+    --code-bg: #f4f4f5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.7;
+  }
+  #layout {
+    display: flex;
+    min-height: 100vh;
+  }
+  #sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--bg-side);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  #sidebar h1 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 20px 18px;
+    color: var(--text);
+  }
+  #nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  #nav-list li a {
+    display: block;
+    padding: 9px 20px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+  }
+  #nav-list li a:hover {
+    background: #ececef;
+    color: var(--text);
+  }
+  #nav-list li a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: #eef2ff;
+    font-weight: 600;
+  }
+  #main {
+    flex: 1;
+    min-width: 0;
+    padding: 48px 56px 96px;
+    max-width: 860px;
+  }
+  #content h1 { font-size: 28px; margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+  #content h2 { font-size: 21px; margin-top: 40px; }
+  #content h3 { font-size: 17px; margin-top: 28px; }
+  #content p, #content li { font-size: 15.5px; }
+  #content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  #content th, #content td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  #content th { background: var(--bg-side); }
+  #content code {
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 0.88em;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  #content pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+  #content pre code {
+    background: none;
+    padding: 0;
+    font-size: 13.5px;
+  }
+  #content img {
+    max-width: 100%;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  #content blockquote {
+    margin: 16px 0;
+    padding: 4px 16px;
+    border-left: 3px solid var(--accent);
+    color: var(--text-muted);
+    background: var(--bg-side);
+  }
+  #content hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  #status {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  #menu-toggle {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    #sidebar {
+      position: fixed;
+      left: -300px;
+      z-index: 20;
+      transition: left 0.2s ease;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.08);
+    }
+    #sidebar.open { left: 0; }
+    #main { padding: 56px 20px 80px; max-width: 100%; }
+    #menu-toggle {
+      display: block;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="layout">
+  <nav id="sidebar">
+    <h1 id="course-title">웹교안</h1>
+    <ul id="nav-list"></ul>
+  </nav>
+  <main id="main">
+    <button id="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">차시 목록</button>
+    <div id="content"><p id="status">불러오는 중...</p></div>
+  </main>
+</div>
+
+<script src="assets/vendor/marked.umd.js"></script>
+<script>
+(function () {
+  var contentEl = document.getElementById('content');
+  var navListEl = document.getElementById('nav-list');
+  var courseTitleEl = document.getElementById('course-title');
+  var manifest = null;
+
+  // Obsidian 스타일 이미지 임베드(![[파일명]], ![[파일명|너비]])를
+  // 표준 마크다운 이미지 문법으로 변환한다. md 원본은 건드리지 않고
+  // 렌더링 시점에만 변환한다.
+  function preprocessObsidianEmbeds(md) {
+    return md.replace(/!\[\[([^\]|]+)(\|(\d+))?\]\]/g, function (m, name, _w, width) {
+      var alt = name.replace(/\.[a-zA-Z0-9]+$/, '');
+      var widthAttr = width ? ' =' + width + 'x' : '';
+      return '![' + alt + '](' + encodeURIComponent(name) + widthAttr + ')';
+    });
+  }
+
+  // 상대 경로 이미지는 images/ 폴더를 기준으로 찾도록 경로를 보정한다.
+  function fixImagePaths(container) {
+    var imgs = container.querySelectorAll('img');
+    imgs.forEach(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (/^(https?:)?\/\//.test(src) || src.startsWith('data:') || src.startsWith('images/') || src.startsWith('/')) {
+        return;
+      }
+      img.setAttribute('src', 'images/' + src);
+    });
+  }
+
+  function setActiveLink(file) {
+    var links = navListEl.querySelectorAll('a');
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.dataset.file === file);
+    });
+  }
+
+  function renderLesson(file, title) {
+    contentEl.innerHTML = '<p id="status">불러오는 중...</p>';
+    fetch('./' + encodeURIComponent(file).replace(/%2F/g, '/') + '?v=' + Date.now())
+      .then(function (res) {
+        if (!res.ok) throw new Error('파일을 불러올 수 없습니다: ' + file);
+        return res.text();
+      })
+      .then(function (mdText) {
+        var pre = preprocessObsidianEmbeds(mdText);
+        var html = marked.parse(pre, { gfm: true, breaks: false });
+        contentEl.innerHTML = html;
+        fixImagePaths(contentEl);
+        document.title = (title || file) + ' · AI 풀스택 과정 웹교안';
+        window.scrollTo(0, 0);
+        var sidebar = document.getElementById('sidebar');
+        sidebar.classList.remove('open');
+      })
+      .catch(function (err) {
+        contentEl.innerHTML = '<p id="status">' + err.message + '</p>';
+      });
+  }
+
+  function selectFile(file) {
+    var lesson = manifest.lessons.find(function (l) { return l.file === file; });
+    if (!lesson) lesson = manifest.lessons[0];
+    location.hash = encodeURIComponent(lesson.file);
+    setActiveLink(lesson.file);
+    renderLesson(lesson.file, lesson.title);
+  }
+
+  function buildNav() {
+    courseTitleEl.textContent = manifest.courseTitle || '웹교안';
+    manifest.lessons.forEach(function (lesson) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + encodeURIComponent(lesson.file);
+      a.textContent = lesson.title;
+      a.dataset.file = lesson.file;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        selectFile(lesson.file);
+      });
+      li.appendChild(a);
+      navListEl.appendChild(li);
+    });
+  }
+
+  function initFromHash() {
+    var hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+    if (hash) {
+      selectFile(hash);
+    } else if (manifest.lessons.length) {
+      selectFile(manifest.lessons[0].file);
+    }
+  }
+
+  fetch('manifest.json?v=' + Date.now())
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      manifest = data;
+      buildNav();
+      initFromHash();
+    })
+    .catch(function (err) {
+      contentEl.innerHTML = '<p id="status">manifest.json을 불러오지 못했습니다: ' + err.message + '</p>';
+    });
+
+  window.addEventListener('hashchange', initFromHash);
+})();
+</script>
+</body>
+</html>

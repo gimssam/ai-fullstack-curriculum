@@ -1,0 +1,18 @@
+{
+  "courseTitle": "AI 풀스택 과정 웹교안",
+  "lessons": [
+    { "file": "01차시_환경구성.md", "title": "1차시. 파이썬 및 딥러닝 라이브러리 환경 구성" },
+    { "file": "02차시_Python기초.md", "title": "2차시. Python 기초" },
+    { "file": "03차시_수학및통계기초.md", "title": "3차시. 수학 및 통계 기초" },
+    { "file": "04차시_데이터전처리과정.md", "title": "4차시. 데이터 전처리 과정" },
+    { "file": "05차시_머신러닝소개.md", "title": "5차시. 머신러닝 소개" },
+    { "file": "06차시_회귀.md", "title": "6차시. 회귀(Regression)" },
+    { "file": "07차시_분류시스템.md", "title": "7차시. 분류(Classification) 시스템" },
+    { "file": "08차시_신경망심층학습.md", "title": "8차시. 분류 시스템 - 신경망과 심층학습" },
+    { "file": "09차시_클러스터링.md", "title": "9차시. 클러스터링(Clustering)" },
+    { "file": "10차시_클러스터링심화.md", "title": "10차시. 클러스터링 심화" },
+    { "file": "11차시_FastAPI실습.md", "title": "11차시. FastAPI 실습" },
+    { "file": "12차시_PostgreSQL실습.md", "title": "12차시. PostgreSQL 실습" },
+    { "file": "Cowork업무자동화 설정.md", "title": "부록. Cowork 업무자동화 설정 가이드" }
+  ]
+}
